@@ -1,0 +1,30 @@
+
+## 🎯 Task: Fix AutoMapper 12 Missing Mapping Exceptions
+You are an expert .NET 8 and CQRS developer. My project was recently upgraded to AutoMapper 12 in .NET 8. Because AutoMapper 12 removed automatic creation of missing maps (and became stricter about nested collections), the application is throwing `AutoMapperMappingException` at runtime for missing configurations.
+
+I need you to perform a comprehensive audit of the application to identify and add all missing `CreateMap` registrations and their namespaces to the central AutoMapper profile. 
+
+**Follow these exact technical steps to resolve the issue. Do not stop until all steps are complete.**
+
+### 🕵️‍♂️ Phase 1: Audit & Extraction
+1. Search the **entire application codebase** (primarily the Infrastructure/Business Logic layers) for all usages of `mapper.Map<DataType>(data)`. 
+2. Extract a unique list of all destination types and figure out their source entities. Take special note of `IEnumerable` or `List` mappings since nested properties also require explicit configurations!
+3. Open my main AutoMapper profile configuration file (e.g., `AutoMappingProfile.cs`).
+4. Cross-reference your extracted list against the existing `this.CreateMap<Source, Destination>()` configurations in the profile.
+
+### 🛠️ Phase 2: Implementation & Fixing
+1. For every mapping usage found in codebase that is **not** explicitly configured in the profile, add a new `CreateMap<Source, Destination>()` entry. Make sure to append `.ForAllMembers(opts => opts.Condition((src, dest, srcMember) => srcMember != null));` where necessary to respect our system defaults.
+2. Carefully check complex nested ViewModels. If a ViewModel has a nested generic list (e.g., `List<LanguageMasterModel>`) mapped from an entity's child collection (e.g., `PlaybookLanguageMaster`), you **must** add a `CreateMap` for the child types as well (e.g., `CreateMap<PlaybookLanguageMaster, LanguageMasterModel>()`).
+3. Correct any existing mapped typos (e.g., `PagedEntity<Entity>` vs `PagedEntity<ViewModel>`).
+
+### 🔧 Phase 3: Dependencies & Namespaces
+1. After adding all the mapping logic, identify the namespaces for the newly mapped Entities and ViewModels.
+2. Add the corresponding `using` directives to the top of the AutoMapping profile file.
+
+### 🚀 Phase 4: Final Verification Build
+1. Run `dotnet build` on the application.
+2. If there are any `CS0246` (type or namespace could not be found) compilation errors due to missing using statements, add the namespaces sequentially.
+3. Fix any syntax errors you might have introduced in the profile.
+4. Continue running `dotnet build` until it compiles with **0 Errors**. Once successful, reply with a summary list of all the exact mappings you added.
+
+**Begin Phase 1 now.**
